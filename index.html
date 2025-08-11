@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RoastHub with jsonbin.io</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=Rock+Salt&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #071014;
+    --panel: #0e1720;
+    --accent: #ff3b6b;
+    --accent-2: #00f0d0;
+    --muted: #95a3ad;
+    --glass: rgba(255, 255, 255, 0.03);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    font-family: "Poppins", system-ui, Arial, sans-serif;
+    color: #eef6f3;
+    background: linear-gradient(180deg, #041018 0%, #07121a 100%);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .app {
+    width: 100%;
+    max-width: 1060px;
+    border-radius: 14px;
+    padding: 20px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.015), rgba(255, 255, 255, 0.01));
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    position: relative;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    margin: 0;
+    font-size: 20px;
+  }
+  .lead {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    flex: 1;
+    min-width: 200px;
+  }
+  .visit {
+    margin-left: auto;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--muted);
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    font-size: 13px;
+    min-width: 90px;
+    text-align: center;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 18px;
+    align-items: start;
+    justify-items: start;
+  }
+  @media (max-width: 920px) {
+    main {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+  }
+  .card {
+    background: var(--panel);
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    max-width: 680px;
+  }
+  .upload-wrap {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .preview {
+    width: 220px;
+    height: 220px;
+    border-radius: 12px;
+    background: var(--glass);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px dashed rgba(255, 255, 255, 0.03);
+  }
+  .preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .controls {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 240px;
+  }
+  input[type="text"],
+  textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    background: transparent;
+    color: inherit;
+    outline: none;
+    font-size: 14px;
+  }
+  .file-label {
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px dashed rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 14px;
+    width: max-content;
+  }
+  .btn {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    color: #071017;
+    font-weight: 700;
+    font-size: 14px;
+    transition: background 0.3s ease;
+  }
+  .btn:hover {
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  }
+  .btn.ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px dashed rgba(255, 255, 255, 0.04);
+  }
+  .result {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: var(--accent);
+    color: #071017;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .roast-text {
+    font-family: "Rock Salt", cursive;
+    font-size: 22px;
+    line-height: 1.2;
+    color: #fff;
+    padding: 12px;
+    border-radius: 10px;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.01),
+      rgba(255, 255, 255, 0.02)
+    );
+    border-left: 4px solid var(--accent);
+    flex: 1 1 0;
+    min-width: 220px;
+  }
+  .right-col .card {
+    height: 100%;
+  }
+  .uploader-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  @media (max-width: 520px) {
+    .app {
+      padding: 14px;
+    }
+    header {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+    main {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    .card {
+      max-width: 520px;
+    }
+    .upload-wrap {
+      flex-direction: column;
+      align-items: center;
+    }
+    .preview {
+      width: 160px;
+      height: 160px;
+    }
+    .controls {
+      width: 100%;
+      max-width: 420px;
+    }
+    .file-label {
+      width: 100%;
+      text-align: center;
+    }
+    .muted,
+    .lead {
+      text-align: center;
+    }
+    .result {
+      justify-content: center;
+    }
+    .roast-text {
+      font-size: 18px;
+    }
+  }
+  .fade-in {
+    animation: fadeIn 0.36s ease both;
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <h1>RoastHub</h1>
+      <p class="lead">
+        Do pages — Roast karo aur nayi roast add karo. Photos locally preview — store nahi.
+      </p>
+      <div class="visit" id="visit">Visits: 0</div>
+    </header>
+    <main>
+      <!-- User page -->
+      <section class="card" id="page-user" style="min-height: 360px;">
+        <h3 style="margin-top: 0;">Roast Karo</h3>
+        <div class="upload-wrap">
+          <div class="preview" id="preview">
+            <div
+              id="preview-placeholder"
+              class="muted"
+              style="text-align: center; padding: 12px;"
+            >
+              Photo preview yaha dikhai dega
+            </div>
+          </div>
+          <div class="controls">
+            <label class="file-label"
+              >Choose Photo
+              <input
+                id="file-input"
+                accept="image/*"
+                type="file"
+                style="display: none"
+              />
+            </label>
+            <input
+              id="friend-name"
+              type="text"
+              placeholder="Dost ka naam (optional) — naam save nahi hoga"
+            />
+            <div style="display: flex; gap: 8px;">
+              <button class="btn" id="btn-roast">Roast Karo</button>
+              <button class="btn ghost" id="btn-reset">Reset</button>
+            </div>
+            <div class="muted" style="margin-top: 6px;">
+              Privacy: Photo &amp; name preview hi honge; store nahi kiya jayega.
+            </div>
+          </div>
+        </div>
+        <div class="result" id="result" style="display: none;">
+          <div class="badge">Ouch!</div>
+          <div class="roast-text" id="roast-text"></div>
+        </div>
+      </section>
+      <!-- Add roast page -->
+      <aside class="right-col">
+        <div class="card">
+          <h3 style="margin-top: 0;">Add Public Roast</h3>
+          <div class="uploader-area">
+            <div class="muted">
+              Koi bhi yahan se ek roast line submit kar sakta hai; lines cloud me
+              save hongi.
+            </div>
+            <textarea
+              id="new-roast"
+              rows="4"
+              placeholder="Apni best one-liner roast yaha likho..."
+            ></textarea>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn" id="btn-add">Submit Roast</button>
+              <button class="btn ghost" id="btn-clear-new">Clear</button>
+            </div>
+            <div class="muted" id="add-msg" style="margin-top: 10px;"></div>
+          </div>
+          <hr style="margin: 16px 0; border: none; border-top: 1px solid rgba(255, 255, 255, 0.03);" />
+          <div class="muted">
+            Tip: Press <strong>R</strong> to roast (shortcut) or <strong>A</strong> to
+            switch to Add Roast.
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script>
+    (function () {
+      // jsonbin.io credentials
+      //const BIN_ID = "689a528eae596e708fc7b59a";
+      
+     const BIN_ID = "689a56ddae596e708fc7b773"; 
+     
+      const API_KEY = "$2a$10$hYBrwcL0SOsoR3zTmxVnneeA/x38c4FxseIjxUswov4lG8Z3SoIrW";
+
+      // elements
+      const visitEl = document.getElementById("visit");
+      const fileInput = document.getElementById("file-input");
+      const preview = document.getElementById("preview");
+      const previewPlaceholder = document.getElementById("preview-placeholder");
+      const btnRoast = document.getElementById("btn-roast");
+      const btnReset = document.getElementById("btn-reset");
+      const friendName = document.getElementById("friend-name");
+      const result = document.getElementById("result");
+      const roastText = document.getElementById("roast-text");
+      const newRoast = document.getElementById("new-roast");
+      const btnAdd = document.getElementById("btn-add");
+      const btnClearNew = document.getElementById("btn-clear-new");
+      const addMsg = document.getElementById("add-msg");
+
+      let roasts = [];
+
+      // visits count (localStorage)
+      function incrVisits() {
+        try {
+          let v = parseInt(localStorage.getItem("roasthub_visits_v1") || "0", 10);
+          if (Number.isNaN(v)) v = 0;
+          v++;
+          localStorage.setItem("roasthub_visits_v1", String(v));
+          visitEl.textContent = "Visits: " + v;
+        } catch (e) {
+          console.error(e);
+          visitEl.textContent = "Visits: ?";
+        }
+      }
+
+      // fetch roast lines from jsonbin.io
+      async function fetchRoasts() {
+        try {
+          const res = await fetch(
+            `https://api.jsonbin.io/v3/b/${BIN_ID}/latest`,
+            {
+              method: "GET",
+              headers: {
+                "X-Master-Key": API_KEY,
+                "Content-Type": "application/json",
+              },
+            }
+          );
+          if (!res.ok) throw new Error("Failed to fetch roasts");
+          const data = await res.json();
+          if (data.record && Array.isArray(data.record.roasts)) {
+            roasts = data.record.roasts;
+            console.log("Roasts loaded:", roasts);
+          } else {
+            roasts = [];
+          }
+        } catch (e) {
+          console.error(e);
+          roasts = [];
+        }
+      }
+
+      // preview image
+      let currentImageURL = null;
+      fileInput.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) {
+          clearPreview();
+          return;
+        }
+        if (!f.type.startsWith("image/")) {
+          alert("Sirf image files allow hain.");
+          fileInput.value = "";
+          return;
+        }
+        if (currentImageURL) {
+          URL.revokeObjectURL(currentImageURL);
+          currentImageURL = null;
+        }
+        currentImageURL = URL.createObjectURL(f);
+        renderPreview(currentImageURL);
+      });
+
+      function renderPreview(src) {
+        preview.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "Uploaded preview";
+        preview.appendChild(img);
+      }
+
+      function clearPreview() {
+        if (currentImageURL) {
+          URL.revokeObjectURL(currentImageURL);
+          currentImageURL = null;
+        }
+        preview.innerHTML = "";
+        preview.appendChild(previewPlaceholder);
+        previewPlaceholder.style.display = "block";
+        fileInput.value = "";
+      }
+
+      // roast karo button
+      btnRoast.addEventListener("click", () => {
+        if (!roasts || roasts.length === 0) {
+          alert("Abhi koi roast available nahi. Pehle add karo.");
+          return;
+        }
+        const idx = Math.floor(Math.random() * roasts.length);
+        const chosen = roasts[idx];
+        const name = (friendName.value || "").trim();
+        const final = name ? `${name} — ${chosen}` : chosen;
+        roastText.textContent = final;
+        result.style.display = "flex";
+        roastText.classList.remove("fade-in");
+        void roastText.offsetWidth;
+        roastText.classList.add("fade-in");
+        preview.animate([{ transform: "scale(1.02)" }, { transform: "scale(1)" }], {
+          duration: 360,
+          easing: "ease-out",
+        });
+      });
+
+      // reset button
+      btnReset.addEventListener("click", () => {
+        clearPreview();
+        friendName.value = "";
+        roastText.textContent = "";
+        result.style.display = "none";
+      });
+
+      // add new roast line
+      btnAdd.addEventListener("click", async () => {
+        const text = (newRoast.value || "").trim();
+        if (!text) {
+          addMsg.textContent = "Ek line likho.";
+          return;
+        }
+        // Add to local array first
+        roasts.push(text);
+
+        // Update bin on jsonbin.io with PUT
+        try {
+          addMsg.textContent = "Uploading roast line...";
+          const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Master-Key": API_KEY,
+            },
+            body: JSON.stringify({ roasts }),
+          });
+          if (!res.ok) throw new Error("Failed to upload roast");
+          addMsg.textContent = "Added! Roast list updated.";
+          newRoast.value = "";
+        } catch (e) {
+          console.error(e);
+          addMsg.textContent = "Upload failed. Try later.";
+          roasts.pop(); // revert local
+        }
+      });
+
+      btnClearNew.addEventListener("click", () => {
+        newRoast.value = "";
+        addMsg.textContent = "";
+      });
+
+      // keyboard shortcuts: R for roast, A for add
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+        if (e.key.toLowerCase() === "r") {
+          btnRoast.click();
+        } else if (e.key.toLowerCase() === "a") {
+          newRoast.focus();
+        }
+      });
+
+      // init
+      incrVisits();
+      fetchRoasts();
+    })();
+  </script>
+</body>
+</html>
